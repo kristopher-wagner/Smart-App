@@ -5,7 +5,7 @@ A patient-facing SMART on FHIR R4 web application hosted on GitHub Pages. Patien
 - App: https://kristopher-wagner.github.io/Smart-App/
 - Repository: https://github.com/kristopher-wagner/Smart-App
 
-## Launch Instructions (edit)
+## Launch Instructions
 
 | First URL to open | https://kristopher-wagner.github.io/Smart-App/ |
 | :--- | :--- |
