@@ -17,10 +17,16 @@
     .muted { color: #444; }
     #qr { display: none; margin-top: 0.75rem; }
   </style>
+  table { width: 100%; border-collapse: collapse; margin-top: 0.4rem; }
+th, td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid #e2e2e2; }
+th { font-size: 0.85rem; color: #555; text-transform: uppercase; letter-spacing: 0.03em; }
+.num { font-variant-numeric: tabular-nums; }
 </head>
 <body>
   <main>
     <h1>My summary</h1>
+      <p id="error" class="error" hidden></p>
+      <p id="loading" class="muted" hidden>Loading patient record…</p>
 
     <section id="signed-out">
       <p>Sign in as the patient. This app builds an International Patient Summary from your sandbox record, then a SMART Health Link you can scan.</p>
