@@ -440,21 +440,26 @@
     var activeUnits = "metric";
     var latestVitals = { height: null, weight: null, bmi: null, bp: null, hdl: null, ldl: null };
 
-    if (cameBackFromAuth || hasStoredSession) {
-      document.getElementById("signed-out").hidden = true;
-      document.getElementById("loading").hidden = false;
-    }
+    if (typeof FHIR === "undefined") {
+      document.getElementById("loading").hidden = true;
+      showError("Could not load the FHIR client library. Please check your internet connection and refresh.");
+    } else {
+      if (cameBackFromAuth || hasStoredSession) {
+        document.getElementById("signed-out").hidden = true;
+        document.getElementById("loading").hidden = false;
+      }
 
-    FHIR.oauth2.ready()
-      .then(loadPatientRecord)
-      .catch(function (error) {
-        document.getElementById("loading").hidden = true;
-        if (cameBackFromAuth) {
-          showError(error);
-        } else {
-          document.getElementById("signed-out").hidden = false;
-        }
-      });
+      FHIR.oauth2.ready()
+        .then(loadPatientRecord)
+        .catch(function (error) {
+          document.getElementById("loading").hidden = true;
+          if (cameBackFromAuth) {
+            showError(error);
+          } else {
+            document.getElementById("signed-out").hidden = false;
+          }
+        });
+    }
 
     document.getElementById("sign-out").addEventListener("click", function (event) {
       event.preventDefault();
@@ -482,35 +487,39 @@
       });
     });
 
-    // Requests the signed-in patient profile first so identity renders immediately,
-    // then requests targeted LOINC observations and IPS sections for that patient ID.
-    // Reads Patient and Bundle resources; shows the patient record even if observations fail.
+    // Requests the signed-in Patient profile and all clinical sections in parallel to avoid network waterfalls.
+    // Strips one-time OAuth query params from the URL bar after authorization succeeds.
     async function loadPatientRecord(client) {
-      var id = client.patient.id;
-      var patient = await client.patient.read();
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
 
+      var id = client.patient.id;
+
+      var results = await Promise.all([
+        client.patient.read(),
+        fetchTargetObservations(client, id),
+        search(client, "Condition", id),
+        search(client, "AllergyIntolerance", id),
+        search(client, "MedicationRequest", id),
+        search(client, "Immunization", id)
+      ]);
+
+      var patient = results[0];
       renderIdentity(patient);
+
       document.getElementById("loading").hidden = true;
       document.getElementById("signed-out").hidden = true;
       document.getElementById("record").hidden = false;
       document.getElementById("sign-out").hidden = false;
 
-      var obsPromise = fetchTargetObservations(client, id);
-      var ipsResults = await Promise.all([
-        search(client, "Condition", id),
-        search(client, "AllergyIntolerance", id),
-        search(client, "MedicationRequest", id),
-        search(client, "Immunization", id),
-        obsPromise
-      ]);
-
       summary = {
         patient: patient,
-        problems: ipsResults[0],
-        allergies: ipsResults[1],
-        medications: ipsResults[2],
-        immunizations: ipsResults[3],
-        results: ipsResults[4]
+        results: results[1],
+        problems: results[2],
+        allergies: results[3],
+        medications: results[4],
+        immunizations: results[5]
       };
 
       fillList("problems", summary.problems, function (item) { return codeText(item.code); });
@@ -519,7 +528,7 @@
       fillList("immunizations", summary.immunizations, function (item) { return codeText(item.vaccineCode); });
     }
 
-    // Requests Observation resources for Height, Weight, BMI, Blood Pressure, HDL, and LDL scoped to patientId.
+    // Requests the 30 newest Observation resources for Height, Weight, BMI, Blood Pressure, HDL, and LDL.
     // Reads Bundle.entry[].resource; updates the Recent results table or shows an empty/error state.
     async function fetchTargetObservations(client, patientId) {
       var codes = [
@@ -530,7 +539,9 @@
         "2085-9",                      // HDL
         "13457-7", "18262-6"           // LDL (calculated and direct fallback)
       ].join(",");
-      var query = "Observation?patient=" + encodeURIComponent(patientId) + "&code=" + encodeURIComponent(codes) + "&_count=100";
+      var query = "Observation?patient=" + encodeURIComponent(patientId)
+        + "&code=" + encodeURIComponent(codes)
+        + "&_sort=-date&_count=30";
 
       try {
         var bundle = await client.request(query);
@@ -584,7 +595,7 @@
 
     // Uses a recorded FHIR BMI observation (LOINC 39156-5) if available, otherwise calculates BMI
     // in memory from the latest height (cm -> m) and weight (kg) without writing to the server.
-    // Reads Observation 39156-5 or height/weight valueQuantity; returns an observation-shaped object or null.
+    // Reads Observation 39156-5 or height/weight valueQuantity; returns a BMI display object or null.
     function resolveBmiObservation(observations, heightObs, weightObs) {
       var recordedBmi = pickLatestObservation(observations, ["39156-5"]);
       if (recordedBmi && recordedBmi.valueQuantity && recordedBmi.valueQuantity.value != null) {
@@ -773,7 +784,6 @@
       } else if (rangeObj && rangeObj.text) {
         rangeText = rangeObj.text;
       } else {
-        // Standard adult reference guidance when the sandbox Observation lacks referenceRange.
         sourceLabel = "Adult reference";
         if (category === "bmi") {
           low = { value: 18.5, unit: "kg/m²" };
@@ -960,6 +970,8 @@
       });
     }
 
+    // SMART Health Link: encrypt the IPS, host it on the public SHL demo API,
+    // then put that short manifest URL in the link.
     async function createHealthLink(data) {
       var status = document.getElementById("share-status");
       status.textContent = "Encrypting the summary…";
