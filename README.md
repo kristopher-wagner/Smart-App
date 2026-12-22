@@ -8,6 +8,7 @@ A patient-facing SMART on FHIR R4 web application hosted on GitHub Pages. Patien
 ## Launch Instructions (edit)
 
 | First URL to open | https://github.io |
+| :--- | :--- |
 | Sandbox | SMART Health IT R4 sandbox (`launch.smarthealthit.org`). No launcher setup is needed: `launch.html` already contains the sandbox settings. |
 | Launch mode | Patient standalone launch (sandbox launch type `3`) |
 | Settings to enter | None. All configuration is public and already in `launch.html` (see Requirement 3). |
