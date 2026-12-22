@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Patient Record | SMART Patient App</title>
-  <script src="https://jsdelivr.net"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://jsdelivr.net"></script>
   <style>
     :root {
@@ -38,10 +38,7 @@
       font-size: 16px;
     }
 
-    main {
-      max-width: 52rem;
-      margin: 0 auto;
-    }
+    main { max-width: 52rem; margin: 0 auto; }
 
     header.page-header {
       display: flex;
@@ -54,20 +51,9 @@
       border-bottom: 2px solid var(--border);
     }
 
-    h1 {
-      font-size: 1.5rem;
-      margin: 0;
-    }
-
-    h2 {
-      font-size: 1.15rem;
-      margin: 0 0 0.75rem 0;
-    }
-
-    h3 {
-      font-size: 1rem;
-      margin: 1rem 0 0.25rem 0;
-    }
+    h1 { font-size: 1.5rem; margin: 0; }
+    h2 { font-size: 1.15rem; margin: 0 0 0.75rem 0; }
+    h3 { font-size: 1rem; margin: 1rem 0 0.25rem 0; }
 
     .card {
       background: var(--surface);
@@ -92,11 +78,7 @@
       color: var(--muted);
     }
 
-    .identity-grid dd {
-      margin: 0.2rem 0 0 0;
-      font-size: 1rem;
-      font-weight: 500;
-    }
+    .identity-grid dd { margin: 0.2rem 0 0 0; font-size: 1rem; font-weight: 500; }
 
     .section-bar {
       display: flex;
@@ -107,9 +89,7 @@
       margin-bottom: 0.75rem;
     }
 
-    .section-bar h2 {
-      margin: 0;
-    }
+    .section-bar h2 { margin: 0; }
 
     .unit-toggle {
       display: inline-flex;
@@ -134,20 +114,9 @@
       color: #ffffff;
     }
 
-    .unit-toggle button:focus-visible,
-    .btn:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
+    .table-wrap { overflow-x: auto; }
 
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table.results-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
+    table.results-table { width: 100%; border-collapse: collapse; }
 
     table.results-table th,
     table.results-table td {
@@ -171,9 +140,7 @@
     }
 
     table.results-table tr:last-child th,
-    table.results-table tr:last-child td {
-      border-bottom: none;
-    }
+    table.results-table tr:last-child td { border-bottom: none; }
 
     .badge {
       display: inline-block;
@@ -187,23 +154,9 @@
       color: var(--text);
     }
 
-    .badge-ok {
-      background: var(--ok-bg);
-      border-color: var(--ok-border);
-      color: var(--ok-text);
-    }
-
-    .badge-warn {
-      background: var(--warn-bg);
-      border-color: var(--warn-border);
-      color: var(--warn-text);
-    }
-
-    .sub-note {
-      font-size: 0.8rem;
-      color: var(--muted);
-      display: block;
-    }
+    .badge-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .badge-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .sub-note { font-size: 0.8rem; color: var(--muted); display: block; }
 
     .status-banner {
       background: #eff6ff;
@@ -232,10 +185,7 @@
       margin-bottom: 1rem;
     }
 
-    ul.clean-list {
-      margin: 0.25rem 0 0;
-      padding-left: 1.25rem;
-    }
+    ul.clean-list { margin: 0.25rem 0 0; padding-left: 1.25rem; }
 
     .btn {
       display: inline-block;
@@ -250,9 +200,7 @@
       cursor: pointer;
     }
 
-    .btn:hover {
-      background: var(--accent-hover);
-    }
+    .btn:hover { background: var(--accent-hover); }
 
     .btn-secondary {
       background: var(--surface);
@@ -260,9 +208,7 @@
       border-color: var(--border);
     }
 
-    .btn-secondary:hover {
-      background: #f1f5f9;
-    }
+    .btn-secondary:hover { background: #f1f5f9; }
 
     .link-row {
       display: flex;
@@ -284,14 +230,6 @@
 
     .muted { color: var(--muted); }
     #qr { display: none; margin-top: 0.75rem; }
-
-    @media (max-width: 560px) {
-      table.results-table th,
-      table.results-table td {
-        padding: 0.6rem 0.35rem;
-        font-size: 0.92rem;
-      }
-    }
   </style>
 </head>
 <body>
@@ -301,7 +239,6 @@
       <a href="./" id="sign-out" class="btn btn-secondary" hidden>Sign out</a>
     </header>
 
-    <!-- Signed-out view -->
     <section id="signed-out" class="card">
       <h2>Sign in to view patient record</h2>
       <p>Sign in as the patient to view recent vital and lab observations, build an International Patient Summary, and generate a scannable SMART Health Link.</p>
@@ -311,35 +248,21 @@
       </ul>
     </section>
 
-    <!-- Loading indicator while FHIR requests are in flight -->
     <div id="loading" class="status-banner" role="status" aria-live="polite" hidden>
       Loading patient record and observations…
+      <a href="./" id="reset-session" style="margin-left: 0.75rem; font-weight: 600;">Cancel</a>
     </div>
 
-    <!-- Top-level sign-in or patient-read error -->
     <div id="error" class="error-banner" role="alert" hidden></div>
 
-    <!-- Signed-in patient record -->
     <div id="record" hidden>
       <section class="card" aria-labelledby="identity-heading">
         <h2 id="identity-heading">Patient Identity</h2>
         <dl class="identity-grid">
-          <div>
-            <dt>Name</dt>
-            <dd id="id-name">Not recorded</dd>
-          </div>
-          <div>
-            <dt>Gender</dt>
-            <dd id="id-gender">Not recorded</dd>
-          </div>
-          <div>
-            <dt>Birth date</dt>
-            <dd id="id-dob">Not recorded</dd>
-          </div>
-          <div>
-            <dt>Age</dt>
-            <dd id="id-age">Not recorded</dd>
-          </div>
+          <div><dt>Name</dt><dd id="id-name">Not recorded</dd></div>
+          <div><dt>Gender</dt><dd id="id-gender">Not recorded</dd></div>
+          <div><dt>Birth date</dt><dd id="id-dob">Not recorded</dd></div>
+          <div><dt>Age</dt><dd id="id-age">Not recorded</dd></div>
         </dl>
       </section>
 
@@ -370,37 +293,37 @@
             <tbody>
               <tr>
                 <th scope="row">Height</th>
-                <td id="res-height">Not recorded</td>
+                <td id="res-height">Loading…</td>
                 <td id="ref-height">—</td>
                 <td id="date-height">—</td>
               </tr>
               <tr>
                 <th scope="row">Weight</th>
-                <td id="res-weight">Not recorded</td>
+                <td id="res-weight">Loading…</td>
                 <td id="ref-weight">—</td>
                 <td id="date-weight">—</td>
               </tr>
               <tr>
                 <th scope="row">BMI</th>
-                <td id="res-bmi">Not recorded</td>
+                <td id="res-bmi">Loading…</td>
                 <td id="ref-bmi">—</td>
                 <td id="date-bmi">—</td>
               </tr>
               <tr>
                 <th scope="row">Blood pressure</th>
-                <td id="res-bp">Not recorded</td>
+                <td id="res-bp">Loading…</td>
                 <td id="ref-bp">—</td>
                 <td id="date-bp">—</td>
               </tr>
               <tr>
                 <th scope="row">HDL</th>
-                <td id="res-hdl">Not recorded</td>
+                <td id="res-hdl">Loading…</td>
                 <td id="ref-hdl">—</td>
                 <td id="date-hdl">—</td>
               </tr>
               <tr>
                 <th scope="row">LDL</th>
-                <td id="res-ldl">Not recorded</td>
+                <td id="res-ldl">Loading…</td>
                 <td id="ref-ldl">—</td>
                 <td id="date-ldl">—</td>
               </tr>
@@ -435,31 +358,38 @@
   <script>
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
-    var hasStoredSession = Object.keys(sessionStorage).some(function (k) { return k.startsWith("SMART_"); });
     var summary = null;
     var activeUnits = "metric";
     var latestVitals = { height: null, weight: null, bmi: null, bp: null, hdl: null, ldl: null };
 
+    if (cameBackFromAuth) {
+      document.getElementById("signed-out").hidden = true;
+      document.getElementById("loading").hidden = false;
+    }
+
     if (typeof FHIR === "undefined") {
       document.getElementById("loading").hidden = true;
-      showError("Could not load the FHIR client library. Please check your internet connection and refresh.");
+      document.getElementById("signed-out").hidden = false;
+      showError("Could not load fhir-client.js. Please check your network connection and refresh.");
     } else {
-      if (cameBackFromAuth || hasStoredSession) {
-        document.getElementById("signed-out").hidden = true;
-        document.getElementById("loading").hidden = false;
-      }
-
       FHIR.oauth2.ready()
-        .then(loadPatientRecord)
+        .then(loadSummary)
+        .then(showSummary)
         .catch(function (error) {
           document.getElementById("loading").hidden = true;
           if (cameBackFromAuth) {
-            showError(error);
-          } else {
+            sessionStorage.clear();
             document.getElementById("signed-out").hidden = false;
+            showError(error);
           }
         });
     }
+
+    document.getElementById("reset-session").addEventListener("click", function (event) {
+      event.preventDefault();
+      sessionStorage.clear();
+      location.href = "./";
+    });
 
     document.getElementById("sign-out").addEventListener("click", function (event) {
       event.preventDefault();
@@ -487,115 +417,111 @@
       });
     });
 
-    // Requests the signed-in Patient profile and all clinical sections in parallel to avoid network waterfalls.
-    // Strips one-time OAuth query params from the URL bar after authorization succeeds.
-    async function loadPatientRecord(client) {
-      if (window.history && window.history.replaceState) {
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
-
+    // Requests the signed-in Patient and clinical resources in parallel without _sort.
+    // Reads Patient and Bundle resources; returns the assembled summary object.
+    function loadSummary(client) {
       var id = client.patient.id;
-
-      var results = await Promise.all([
+      return Promise.all([
         client.patient.read(),
-        fetchTargetObservations(client, id),
         search(client, "Condition", id),
         search(client, "AllergyIntolerance", id),
         search(client, "MedicationRequest", id),
-        search(client, "Immunization", id)
-      ]);
+        search(client, "Immunization", id),
+        fetchObservations(client, id)
+      ]).then(function (rows) {
+        summary = {
+          patient: rows[0],
+          problems: rows[1],
+          allergies: rows[2],
+          medications: rows[3],
+          immunizations: rows[4],
+          results: rows[5].observations,
+          obsFailed: rows[5].failed
+        };
+        return summary;
+      });
+    }
 
-      var patient = results[0];
-      renderIdentity(patient);
+    // Requests Observation resources for Height, Weight, BMI, Blood Pressure, HDL, and LDL.
+    // Reads Bundle.entry[].resource; returns { observations, failed } so errors never block the page.
+    function fetchObservations(client, patientId) {
+      var codes = "8302-2,29463-7,3141-9,39156-5,85354-9,8480-6,8462-4,2085-9,13457-7,18262-6";
+      var url = "Observation?patient=" + encodeURIComponent(patientId) + "&code=" + encodeURIComponent(codes) + "&_count=50";
+      return client.request(url)
+        .then(function (bundle) {
+          var list = ((bundle && bundle.entry) || [])
+            .map(function (entry) { return entry.resource; })
+            .filter(function (res) { return res && res.resourceType === "Observation" && res.status !== "entered-in-error"; });
+          return { observations: list, failed: false };
+        })
+        .catch(function () {
+          return { observations: [], failed: true };
+        });
+    }
 
+    function search(client, type, patientId) {
+      return client.request(type + "?patient=" + encodeURIComponent(patientId) + "&_count=20")
+        .then(function (bundle) {
+          return ((bundle && bundle.entry) || []).map(function (entry) { return entry.resource; }).filter(Boolean);
+        })
+        .catch(function () { return []; });
+    }
+
+    // Displays Patient identity, Recent results with reference ranges, and IPS lists.
+    function showSummary(data) {
       document.getElementById("loading").hidden = true;
       document.getElementById("signed-out").hidden = true;
       document.getElementById("record").hidden = false;
       document.getElementById("sign-out").hidden = false;
 
-      summary = {
-        patient: patient,
-        results: results[1],
-        problems: results[2],
-        allergies: results[3],
-        medications: results[4],
-        immunizations: results[5]
-      };
+      var patient = data.patient;
+      var fullName = formatName(patient);
+      document.getElementById("page-title").textContent = fullName !== "Name not recorded"
+        ? fullName + "'s Record"
+        : "Patient's Record";
+      document.getElementById("id-name").textContent = fullName;
+      document.getElementById("id-gender").textContent = patient.gender
+        ? patient.gender.charAt(0).toUpperCase() + patient.gender.slice(1)
+        : "Not recorded";
+      document.getElementById("id-dob").textContent = patient.birthDate || "Not recorded";
+      document.getElementById("id-age").textContent = formatAge(patient.birthDate);
 
-      fillList("problems", summary.problems, function (item) { return codeText(item.code); });
-      fillList("allergies", summary.allergies, function (item) { return codeText(item.code); });
-      fillList("medications", summary.medications, medicationName);
-      fillList("immunizations", summary.immunizations, function (item) { return codeText(item.vaccineCode); });
-    }
-
-    // Requests the 30 newest Observation resources for Height, Weight, BMI, Blood Pressure, HDL, and LDL.
-    // Reads Bundle.entry[].resource; updates the Recent results table or shows an empty/error state.
-    async function fetchTargetObservations(client, patientId) {
-      var codes = [
-        "8302-2",                      // Height
-        "29463-7", "3141-9",           // Weight (primary and measured fallback)
-        "39156-5",                     // Body Mass Index (BMI)
-        "85354-9", "8480-6", "8462-4", // Blood pressure panel and components
-        "2085-9",                      // HDL
-        "13457-7", "18262-6"           // LDL (calculated and direct fallback)
-      ].join(",");
-      var query = "Observation?patient=" + encodeURIComponent(patientId)
-        + "&code=" + encodeURIComponent(codes)
-        + "&_sort=-date&_count=30";
-
-      try {
-        var bundle = await client.request(query);
-        var entries = (bundle && Array.isArray(bundle.entry)) ? bundle.entry : [];
-        var observations = entries
-          .map(function (entry) { return entry.resource; })
-          .filter(function (res) {
-            return res && res.resourceType === "Observation" && res.status !== "entered-in-error";
-          });
-
-        if (!observations.length) {
-          document.getElementById("obs-empty").hidden = false;
-        }
-
-        latestVitals.height = pickLatestObservation(observations, ["8302-2"]);
-        latestVitals.weight = pickLatestObservation(observations, ["29463-7", "3141-9"]);
-        latestVitals.bmi = resolveBmiObservation(observations, latestVitals.height, latestVitals.weight);
-        latestVitals.bp = extractBloodPressure(observations);
-        latestVitals.hdl = pickLatestObservation(observations, ["2085-9"]);
-        latestVitals.ldl = pickLatestObservation(observations, ["13457-7", "18262-6"]);
-
-        renderVitalRows();
-        return observations;
-      } catch (err) {
+      if (data.obsFailed) {
         var obsError = document.getElementById("obs-error");
         obsError.hidden = false;
         obsError.textContent = "Could not load recent observations from the FHIR server. Patient identity is still displayed above.";
-        renderVitalRows();
-        return [];
+      } else if (!data.results.length) {
+        document.getElementById("obs-empty").hidden = false;
       }
+
+      latestVitals.height = pickLatestObservation(data.results, ["8302-2"]);
+      latestVitals.weight = pickLatestObservation(data.results, ["29463-7", "3141-9"]);
+      latestVitals.bmi = resolveBmiObservation(data.results, latestVitals.height, latestVitals.weight);
+      latestVitals.bp = extractBloodPressure(data.results);
+      latestVitals.hdl = pickLatestObservation(data.results, ["2085-9"]);
+      latestVitals.ldl = pickLatestObservation(data.results, ["13457-7", "18262-6"]);
+      renderVitalRows();
+
+      fillList("problems", data.problems, function (item) { return codeText(item.code); });
+      fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
+      fillList("medications", data.medications, medicationName);
+      fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
     }
 
-    // Finds all Observation resources matching one or more target LOINC codes and picks the newest one.
-    // Reads resource.code.coding[].code and sorts by effectiveDateTime or issued descending.
     function pickLatestObservation(observations, loincCodes) {
       var matches = observations.filter(function (obs) {
         var codings = (obs.code && Array.isArray(obs.code.coding)) ? obs.code.coding : [];
         return codings.some(function (c) { return loincCodes.indexOf(c.code) > -1; });
       });
-
       if (!matches.length) return null;
-
       matches.sort(function (a, b) {
         var timeA = Date.parse(a.effectiveDateTime || a.issued || 0) || 0;
         var timeB = Date.parse(b.effectiveDateTime || b.issued || 0) || 0;
         return timeB - timeA;
       });
-
       return matches[0];
     }
 
-    // Uses a recorded FHIR BMI observation (LOINC 39156-5) if available, otherwise calculates BMI
-    // in memory from the latest height (cm -> m) and weight (kg) without writing to the server.
-    // Reads Observation 39156-5 or height/weight valueQuantity; returns a BMI display object or null.
     function resolveBmiObservation(observations, heightObs, weightObs) {
       var recordedBmi = pickLatestObservation(observations, ["39156-5"]);
       if (recordedBmi && recordedBmi.valueQuantity && recordedBmi.valueQuantity.value != null) {
@@ -607,45 +533,26 @@
           sourceLabel: "Recorded BMI"
         };
       }
-
       if (
         heightObs && heightObs.valueQuantity && heightObs.valueQuantity.value != null &&
         weightObs && weightObs.valueQuantity && weightObs.valueQuantity.value != null
       ) {
-        var heightCm = convertValue(
-          Number(heightObs.valueQuantity.value),
-          heightObs.valueQuantity.unit || heightObs.valueQuantity.code || "",
-          "height",
-          "metric"
-        ).value;
-        var weightKg = convertValue(
-          Number(weightObs.valueQuantity.value),
-          weightObs.valueQuantity.unit || weightObs.valueQuantity.code || "",
-          "weight",
-          "metric"
-        ).value;
-
+        var heightCm = convertValue(Number(heightObs.valueQuantity.value), heightObs.valueQuantity.unit || heightObs.valueQuantity.code || "", "height", "metric").value;
+        var weightKg = convertValue(Number(weightObs.valueQuantity.value), weightObs.valueQuantity.unit || weightObs.valueQuantity.code || "", "weight", "metric").value;
         if (heightCm > 0 && weightKg > 0) {
           var heightMeters = heightCm / 100;
-          var bmiValue = weightKg / (heightMeters * heightMeters);
-          var heightDate = heightObs.effectiveDateTime || heightObs.issued || null;
-          var weightDate = weightObs.effectiveDateTime || weightObs.issued || null;
           return {
             resource: null,
-            value: bmiValue,
+            value: weightKg / (heightMeters * heightMeters),
             unit: "kg/m²",
-            date: weightDate || heightDate,
+            date: (weightObs.effectiveDateTime || weightObs.issued) || (heightObs.effectiveDateTime || heightObs.issued) || null,
             sourceLabel: "Calculated from height & weight"
           };
         }
       }
-
       return null;
     }
 
-    // Extracts systolic (8480-6) and diastolic (8462-4) values from BP panel 85354-9 first,
-    // falling back to standalone observations if no panel components exist.
-    // Reads component[].valueQuantity or standalone valueQuantity; returns { systolic, diastolic, unit, date, resource }.
     function extractBloodPressure(observations) {
       var panel = pickLatestObservation(observations, ["85354-9"]);
       if (panel && Array.isArray(panel.component)) {
@@ -653,12 +560,8 @@
         var diaComp = null;
         panel.component.forEach(function (comp) {
           var codings = (comp.code && Array.isArray(comp.code.coding)) ? comp.code.coding : [];
-          if (codings.some(function (c) { return c.code === "8480-6"; }) && comp.valueQuantity && comp.valueQuantity.value != null) {
-            sysComp = comp.valueQuantity;
-          }
-          if (codings.some(function (c) { return c.code === "8462-4"; }) && comp.valueQuantity && comp.valueQuantity.value != null) {
-            diaComp = comp.valueQuantity;
-          }
+          if (codings.some(function (c) { return c.code === "8480-6"; }) && comp.valueQuantity && comp.valueQuantity.value != null) sysComp = comp.valueQuantity;
+          if (codings.some(function (c) { return c.code === "8462-4"; }) && comp.valueQuantity && comp.valueQuantity.value != null) diaComp = comp.valueQuantity;
         });
         if (sysComp && diaComp) {
           return {
@@ -670,13 +573,9 @@
           };
         }
       }
-
       var sysObs = pickLatestObservation(observations, ["8480-6"]);
       var diaObs = pickLatestObservation(observations, ["8462-4"]);
-      if (
-        sysObs && sysObs.valueQuantity && sysObs.valueQuantity.value != null &&
-        diaObs && diaObs.valueQuantity && diaObs.valueQuantity.value != null
-      ) {
+      if (sysObs && sysObs.valueQuantity && sysObs.valueQuantity.value != null && diaObs && diaObs.valueQuantity && diaObs.valueQuantity.value != null) {
         return {
           systolic: Number(sysObs.valueQuantity.value),
           diastolic: Number(diaObs.valueQuantity.value),
@@ -685,102 +584,52 @@
           resource: sysObs
         };
       }
-
       return null;
     }
 
-    // Normalizes a numeric value and unit into the active Metric or Imperial display value.
-    // Reads value, unit, category, and unitSystem; returns { value: number, unit: string }.
     function convertValue(num, rawUnit, category, unitSystem) {
       var unit = (rawUnit || "").toLowerCase();
-
       if (category === "height") {
         var cm = num;
-        if (unit === "m" || unit === "meter" || unit === "meters") {
-          cm = num * 100;
-        } else if (unit === "[in_i]" || unit === "[in_us]" || unit === "in" || unit === "inch" || unit === "inches") {
-          cm = num * 2.54;
-        }
-        return unitSystem === "imperial"
-          ? { value: cm / 2.54, unit: "in" }
-          : { value: cm, unit: "cm" };
+        if (unit === "m" || unit === "meter" || unit === "meters") cm = num * 100;
+        else if (unit === "[in_i]" || unit === "[in_us]" || unit === "in" || unit === "inch" || unit === "inches") cm = num * 2.54;
+        return unitSystem === "imperial" ? { value: cm / 2.54, unit: "in" } : { value: cm, unit: "cm" };
       }
-
       if (category === "weight") {
         var kg = num;
-        if (unit === "g" || unit === "gram" || unit === "grams") {
-          kg = num / 1000;
-        } else if (unit === "[lb_av]" || unit === "lb" || unit === "lbs" || unit === "pound" || unit === "pounds") {
-          kg = num * 0.45359237;
-        }
-        return unitSystem === "imperial"
-          ? { value: kg / 0.45359237, unit: "lb" }
-          : { value: kg, unit: "kg" };
+        if (unit === "g" || unit === "gram" || unit === "grams") kg = num / 1000;
+        else if (unit === "[lb_av]" || unit === "lb" || unit === "lbs" || unit === "pound" || unit === "pounds") kg = num * 0.45359237;
+        return unitSystem === "imperial" ? { value: kg / 0.45359237, unit: "lb" } : { value: kg, unit: "kg" };
       }
-
       if (category === "lipid") {
-        var mgdl = num;
-        if (unit.indexOf("mmol") > -1) {
-          mgdl = num * 38.67;
-        }
-        return unitSystem === "imperial"
-          ? { value: mgdl, unit: "mg/dL" }
-          : { value: mgdl / 38.67, unit: "mmol/L" };
+        var mgdl = unit.indexOf("mmol") > -1 ? num * 38.67 : num;
+        return unitSystem === "imperial" ? { value: mgdl, unit: "mg/dL" } : { value: mgdl / 38.67, unit: "mmol/L" };
       }
-
       return { value: num, unit: rawUnit || "" };
     }
 
-    // Converts a numeric Observation.valueQuantity into Metric or Imperial rounded to one decimal place.
-    // Reads valueQuantity.value and valueQuantity.unit; returns a formatted string or "Not recorded".
     function formatQuantity(obs, category, unitSystem) {
       if (!obs || !obs.valueQuantity || obs.valueQuantity.value == null || Number.isNaN(Number(obs.valueQuantity.value))) {
         return "Not recorded";
       }
-      var converted = convertValue(
-        Number(obs.valueQuantity.value),
-        obs.valueQuantity.unit || obs.valueQuantity.code || "",
-        category,
-        unitSystem
-      );
+      var converted = convertValue(Number(obs.valueQuantity.value), obs.valueQuantity.unit || obs.valueQuantity.code || "", category, unitSystem);
       return converted.value.toFixed(1) + (converted.unit ? " " + converted.unit : "");
     }
 
-    // Builds the reference range text and checks whether the patient's result falls inside it.
-    // Reads Observation.referenceRange[0] (low, high, text) or uses standard adult reference defaults.
-    // Displays the range string and an accessible status badge in the table cell.
     function renderReferenceCell(cellId, obs, category, unitSystem) {
       var cell = document.getElementById(cellId);
       cell.textContent = "";
+      if (!obs) { cell.textContent = "—"; return; }
 
-      if (!obs) {
-        cell.textContent = "—";
-        return;
-      }
-
-      var rangeObj = (Array.isArray(obs.referenceRange) && obs.referenceRange.length > 0)
-        ? obs.referenceRange[0]
-        : null;
-
-      var low = null;
-      var high = null;
-      var rangeText = "";
-      var sourceLabel = "Lab range";
+      var rangeObj = (Array.isArray(obs.referenceRange) && obs.referenceRange.length > 0) ? obs.referenceRange[0] : null;
+      var low = null, high = null, rangeText = "", sourceLabel = "Lab range";
 
       if (rangeObj && (rangeObj.low || rangeObj.high)) {
-        if (rangeObj.low && rangeObj.low.value != null) {
-          low = convertValue(Number(rangeObj.low.value), rangeObj.low.unit || rangeObj.low.code || "", category, unitSystem);
-        }
-        if (rangeObj.high && rangeObj.high.value != null) {
-          high = convertValue(Number(rangeObj.high.value), rangeObj.high.unit || rangeObj.high.code || "", category, unitSystem);
-        }
-        if (low && high) {
-          rangeText = low.value.toFixed(1) + " – " + high.value.toFixed(1) + " " + high.unit;
-        } else if (low) {
-          rangeText = "≥ " + low.value.toFixed(1) + " " + low.unit;
-        } else if (high) {
-          rangeText = "≤ " + high.value.toFixed(1) + " " + high.unit;
-        }
+        if (rangeObj.low && rangeObj.low.value != null) low = convertValue(Number(rangeObj.low.value), rangeObj.low.unit || rangeObj.low.code || "", category, unitSystem);
+        if (rangeObj.high && rangeObj.high.value != null) high = convertValue(Number(rangeObj.high.value), rangeObj.high.unit || rangeObj.high.code || "", category, unitSystem);
+        if (low && high) rangeText = low.value.toFixed(1) + " – " + high.value.toFixed(1) + " " + high.unit;
+        else if (low) rangeText = "≥ " + low.value.toFixed(1) + " " + low.unit;
+        else if (high) rangeText = "≤ " + high.value.toFixed(1) + " " + high.unit;
       } else if (rangeObj && rangeObj.text) {
         rangeText = rangeObj.text;
       } else {
@@ -815,12 +664,7 @@
       cell.appendChild(noteSpan);
 
       if (obs.valueQuantity && obs.valueQuantity.value != null && (low || high)) {
-        var current = convertValue(
-          Number(obs.valueQuantity.value),
-          obs.valueQuantity.unit || obs.valueQuantity.code || "",
-          category,
-          unitSystem
-        ).value;
+        var current = convertValue(Number(obs.valueQuantity.value), obs.valueQuantity.unit || obs.valueQuantity.code || "", category, unitSystem).value;
         var isLow = low && current < low.value;
         var isHigh = high && current > high.value;
         var badge = document.createElement("span");
@@ -835,15 +679,10 @@
       }
     }
 
-    // Renders the reference range and status badge specifically for Blood Pressure (systolic < 120, diastolic < 80).
-    // Reads bp { systolic, diastolic, unit, resource }; displays target range and accessible status pill.
     function renderBpReferenceCell(bp) {
       var cell = document.getElementById("ref-bp");
       cell.textContent = "";
-      if (!bp) {
-        cell.textContent = "—";
-        return;
-      }
+      if (!bp) { cell.textContent = "—"; return; }
 
       var textSpan = document.createElement("span");
       textSpan.textContent = "< 120.0 / < 80.0 " + bp.unit;
@@ -865,8 +704,6 @@
       cell.appendChild(badge);
     }
 
-    // Formats an ISO timestamp from effectiveDateTime or issued into a readable date string.
-    // Reads an ISO date string; returns a localized date (e.g., "Dec 22, 2026") or "—".
     function formatResultDate(isoDate) {
       if (!isoDate) return "—";
       var parsed = new Date(isoDate);
@@ -874,8 +711,6 @@
       return parsed.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
     }
 
-    // Updates all six Recent results rows in the DOM using the active Metric or Imperial setting.
-    // Reads latestVitals; displays formatted numbers, units, reference ranges, and dates in the table.
     function renderVitalRows() {
       var h = latestVitals.height;
       document.getElementById("res-height").textContent = formatQuantity(h, "height", activeUnits);
@@ -931,29 +766,6 @@
       document.getElementById("date-ldl").textContent = ldl ? formatResultDate(ldl.effectiveDateTime || ldl.issued) : "—";
     }
 
-    // Populates the page title and Patient Identity section from the FHIR Patient resource.
-    // Reads patient.name, patient.gender, and patient.birthDate; displays them in the top card.
-    function renderIdentity(patient) {
-      var fullName = formatName(patient);
-      document.getElementById("page-title").textContent = fullName !== "Name not recorded"
-        ? fullName + "'s Record"
-        : "Patient's Record";
-      document.getElementById("id-name").textContent = fullName;
-      document.getElementById("id-gender").textContent = patient.gender
-        ? patient.gender.charAt(0).toUpperCase() + patient.gender.slice(1)
-        : "Not recorded";
-      document.getElementById("id-dob").textContent = patient.birthDate || "Not recorded";
-      document.getElementById("id-age").textContent = formatAge(patient.birthDate);
-    }
-
-    function search(client, type, patientId) {
-      return client.request(type + "?patient=" + encodeURIComponent(patientId) + "&_count=20")
-        .then(function (bundle) {
-          return ((bundle && bundle.entry) || []).map(function (entry) { return entry.resource; }).filter(Boolean);
-        })
-        .catch(function () { return []; });
-    }
-
     function fillList(id, items, label) {
       var list = document.getElementById(id);
       list.textContent = "";
@@ -970,8 +782,6 @@
       });
     }
 
-    // SMART Health Link: encrypt the IPS, host it on the public SHL demo API,
-    // then put that short manifest URL in the link.
     async function createHealthLink(data) {
       var status = document.getElementById("share-status");
       status.textContent = "Encrypting the summary…";
