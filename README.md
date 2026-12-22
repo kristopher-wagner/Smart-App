@@ -61,7 +61,9 @@ A patient-facing SMART on FHIR R4 web application hosted on GitHub Pages. Patien
 * **Synthetic Data:** This application connects exclusively to the SMART Health IT R4 sandbox, uses synthetic patient records. No real Protected Health Information (PHI) is accessed, stored, or transmitted.
 * **Secret Protection:** Because GitHub Pages hosts static client-side files publicly, this app operates as a public OAuth 2.0 client using PKCE (`S256`) with no client secret, API keys, passwords, or tokens in the repository. Access tokens are stored only in browser `sessionStorage` for the active tab and are cleared immediately when the user clicks **Sign out** or **Cancel**.
 * **Limitations:**
-  * The app can only read patient observations and cannot write new observations or update patient records.
+  * The app can only read patient observations and cannot create, delete or update patient records.
+  * The Recent Results table tracks six specific measurements (Height, Weight, BMI, Blood pressure, HDL, LDL) and does not display other lab panels (such as A1C, metabolic panels, or CBCs) in the main comparison table.
+  * When a patient has multiple readings for the same LOINC code, the app displays only the most recent entry rather than all historical data or trends over time.
 
 ---
 
