@@ -64,6 +64,16 @@ th { font-size: 0.85rem; color: #555; text-transform: uppercase; letter-spacing:
     </section>
 
     <section id="results-section" hidden aria-labelledby="results-heading">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+  <h2 style="margin:0;">Recent results</h2>
+  <label for="unit-toggle" class="muted" style="font-size:0.9rem;">
+    Units:
+    <select id="unit-toggle" style="font:inherit; padding:0.15rem 0.35rem;">
+      <option value="metric">Metric (kg, cm, °C)</option>
+      <option value="imperial">Imperial (lb, in, °F)</option>
+    </select>
+  </label>
+</div>
       <h2 id="results-heading">Recent results</h2>
       <p id="empty-state" class="muted" hidden>The sandbox patient has no matching observations.</p>
       <table id="results-table">
@@ -299,14 +309,11 @@ th { font-size: 0.85rem; color: #555; text-transform: uppercase; letter-spacing:
     }
 
     function resultLine(resource) {
-      var name = codeText(resource.code) || "Result";
-      var quantity = resource.valueQuantity;
-      if (quantity && quantity.value != null) {
-        return name + ": " + quantity.value + (quantity.unit ? " " + quantity.unit : "");
-      }
-      if (resource.valueString) return name + ": " + resource.valueString;
-      return name;
-    }
+  var name = (resource.code && (resource.code.text ||
+    (resource.code.coding && resource.code.coding[0] && resource.code.coding[0].display))) || "Observation";
+  var val = formatObservationValue(resource);
+  return val && val !== "—" ? name + ": " + val : name;
+}
 
     function formatName(patient) {
       var names = Array.isArray(patient.name) ? patient.name : [];
@@ -343,6 +350,133 @@ th { font-size: 0.85rem; color: #555; text-transform: uppercase; letter-spacing:
       node.hidden = false;
       node.textContent = (error && error.message) || String(error);
     }
+
+    // Helper: check if an Observation has a specific LOINC code
+function hasLoinc(obs, codes) {
+  var list = Array.isArray(codes) ? codes : [codes];
+  var codings = (obs.code && obs.code.coding) || [];
+  return codings.some(function (c) {
+    return list.indexOf(c.code) !== -1;
+  });
+}
+
+var currentUnits = "metric";
+
+function convertUnit(value, unit) {
+  if (typeof value !== "number" || !isFinite(value)) return { value: value, unit: unit || "" };
+  var u = (unit || "").trim();
+
+  if (currentUnits === "imperial") {
+    if (u === "kg") return { value: value * 2.20462, unit: "lb" };
+    if (u === "cm") return { value: value / 2.54, unit: "in" };
+    if (u === "m")  return { value: value * 39.3701, unit: "in" };
+    if (u === "Cel" || u === "°C" || u === "C") {
+      return { value: (value * 9) / 5 + 32, unit: "°F" };
+    }
+  } else {
+    // Convert back to metric if uploaded data happens to be in imperial
+    if (u === "lb" || u === "lbs" || u === "[lb_av]") return { value: value / 2.20462, unit: "kg" };
+    if (u === "in" || u === "[in_i]") return { value: value * 2.54, unit: "cm" };
+    if (u === "°F" || u === "F" || u === "[degF]") {
+      return { value: ((value - 32) * 5) / 9, unit: "°C" };
+    }
+  }
+
+  return { value: value, unit: u };
+}
+
+function formatObservationValue(obs) {
+  if (Array.isArray(obs.component) && obs.component.length > 0) {
+    var sys = obs.component.find(function (c) { return hasLoinc(c, "8480-6"); });
+    var dia = obs.component.find(function (c) { return hasLoinc(c, "8462-4"); });
+
+    if (sys && sys.valueQuantity && dia && dia.valueQuantity) {
+      var bpUnit = sys.valueQuantity.unit || "mmHg";
+      return fmtNum(sys.valueQuantity.value, 0) + " / " + fmtNum(dia.valueQuantity.value, 0) + " " + bpUnit;
+    }
+
+    return obs.component.map(function (c) {
+      var label = (c.code && c.code.text) || "";
+      if (c.valueQuantity) {
+        var conv = convertUnit(c.valueQuantity.value, c.valueQuantity.unit);
+        var val = fmtNum(conv.value, 1) + (conv.unit ? " " + conv.unit : "");
+        return label ? label + ": " + val : val;
+      }
+      return label ? label + ": " + (c.valueString || "") : (c.valueString || "");
+    }).filter(Boolean).join(", ");
+  }
+
+  if (obs.valueQuantity) {
+    var conv = convertUnit(obs.valueQuantity.value, obs.valueQuantity.unit);
+    return fmtNum(conv.value, 1) + (conv.unit ? " " + conv.unit : "");
+  }
+  if (obs.valueCodeableConcept) {
+    return obs.valueCodeableConcept.text ||
+      ((obs.valueCodeableConcept.coding && obs.valueCodeableConcept.coding[0] && obs.valueCodeableConcept.coding[0].display) || "");
+  }
+  return obs.valueString || "—";
+}
+
+// Helper: find the most recent Observation matching LOINC code(s)
+function latestObservation(results, loincCodes) {
+  var matches = (results || []).filter(function (obs) {
+    return hasLoinc(obs, loincCodes);
+  });
+  if (matches.length === 0) return null;
+
+  matches.sort(function (a, b) {
+    var da = new Date(a.effectiveDateTime || a.issued || 0).getTime();
+    var db = new Date(b.effectiveDateTime || b.issued || 0).getTime();
+    return db - da;
+  });
+  return matches[0];
+}
+
+// Populate the Recent Results summary table
+function renderResultsTable(results) {
+  var section = document.getElementById("results-section");
+  var tbody = document.getElementById("results-body");
+  var emptyState = document.getElementById("empty-state");
+  if (!section || !tbody) return;
+
+  var targets = [
+    { label: "Height", codes: ["8302-2"] },
+    { label: "Weight", codes: ["29463-7"] },
+    { label: "BMI", codes: ["39156-5"] },
+    { label: "Blood pressure", codes: ["85354-9"] },
+    { label: "HDL", codes: ["2085-9"] },
+    { label: "LDL", codes: ["13457-7", "18262-6"] }
+  ];
+
+  tbody.innerHTML = "";
+  var foundAny = false;
+
+  targets.forEach(function (t) {
+    var obs = latestObservation(results, t.codes);
+    if (!obs) return;
+    foundAny = true;
+
+    var tr = document.createElement("tr");
+    var dateStr = (obs.effectiveDateTime || obs.issued || "").slice(0, 10) || "—";
+    tr.innerHTML =
+      "<td>" + t.label + "</td>" +
+      "<td class=\"num\">" + formatObservationValue(obs) + "</td>" +
+      "<td class=\"muted\">" + dateStr + "</td>";
+    tbody.appendChild(tr);
+  });
+
+  section.hidden = !foundAny;
+  if (emptyState) emptyState.hidden = foundAny;
+}
+
+document.getElementById("unit-toggle").addEventListener("change", function (event) {
+  currentUnits = event.target.value;
+  if (summary && summary.results) {
+    renderResultsTable(summary.results);
+    renderList("results", summary.results, resultLine);
+  }
+});
+    
   </script>
 </body>
 </html>
