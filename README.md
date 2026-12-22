@@ -58,11 +58,8 @@ A patient-facing SMART on FHIR R4 web application hosted on GitHub Pages. Patien
 ---
 
 ### Requirement 5: Responsible Development
-* **Synthetic Data:** This application connects exclusively to the SMART Health IT R4 sandbox, which serves synthetic patient records (generated via Synthea). No real Protected Health Information (PHI) is accessed, stored, or transmitted.
-* **Secret Protection:** Because GitHub Pages hosts static client-side files publicly, this app operates as a public OAuth 2.0 client using PKCE (`S256`) with no client secret, API keys, or hardcoded credentials in the repository. Access tokens are stored only in browser `sessionStorage` for the active tab and are cleared immediately when the user clicks **Sign out** or **Cancel**.
-* **Implementation Limitations:**
-  * **Read-Only Scope:** The app performs `GET` reads only and cannot write new observations or update patient records.
-  * **Pagination Cap:** Observation queries request `_count=50`; patients with more than 50 matching observations across those codes would require following `Bundle.link[relation="next"]` to guarantee all historical entries are inspected.
-  * **Client-Side Encryption Lifecycle:** Generated SMART Health Links host encrypted payloads on a public demo server (`api.vaxx.link`) without user accounts or revocation controls, making them suitable for demonstration rather than production clinical exchange.
-
+* **Synthetic Data:** This application connects exclusively to the SMART Health IT R4 sandbox, uses synthetic patient records. No real Protected Health Information (PHI) is accessed, stored, or transmitted.
+* **Secret Protection:** Because GitHub Pages hosts static client-side files publicly, this app operates as a public OAuth 2.0 client using PKCE (`S256`) with no client secret, API keys, passwords, or tokens in the repository. Access tokens are stored only in browser `sessionStorage` for the active tab and are cleared immediately when the user clicks **Sign out** or **Cancel**.
+* **Limitations:**
+  * The app can only read patient observations and cannot write new observations or update patient records.
 ---
