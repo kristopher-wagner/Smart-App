@@ -2,6 +2,9 @@
 
 A patient-facing SMART on FHIR R4 web application hosted on GitHub Pages. Patients sign in against the SMART Health IT R4 sandbox to view their information, inspect recent test results with unit conversions and reference ranges, review an International Patient Summary (IPS), and generate a SMART Health Link.
 
+- App: https://jesuslopezcalvo.github.io/FHIR_Test/launch.html
+- Repository: https://github.com/JesusLopezCalvo/FHIR_Test
+
 ## Files
 
 | File | Purpose |
