@@ -782,10 +782,13 @@
       });
     }
 
+     // SMART Health Link: encrypt the IPS, host it on the public SHL demo API,
+    // then put that short manifest URL in the link. Spec:
+    // https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html
     async function createHealthLink(data) {
       var status = document.getElementById("share-status");
       status.textContent = "Encrypting the summary…";
-      var jose = await import("https://jsdelivr.net");
+      var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
       var bundle = ipsBundle(data);
       var keyBytes = crypto.getRandomValues(new Uint8Array(32));
       var key = base64url(keyBytes);
@@ -794,14 +797,14 @@
         .encrypt(keyBytes);
 
       status.textContent = "Hosting the encrypted file…";
-      var created = await fetch("https://vaxx.link", {
+      var created = await fetch("https://api.vaxx.link/api/shl", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: "{}"
       });
       if (!created.ok) throw new Error("Could not create a health link (" + created.status + ").");
       var shl = await created.json();
-      var uploaded = await fetch("https://vaxx.link" + encodeURIComponent(shl.id) + "/file", {
+      var uploaded = await fetch("https://api.vaxx.link/api/shl/" + encodeURIComponent(shl.id) + "/file", {
         method: "POST",
         headers: {
           "content-type": "application/fhir+json",
@@ -812,12 +815,12 @@
       if (!uploaded.ok) throw new Error("Could not host the encrypted summary (" + uploaded.status + ").");
 
       var payload = {
-        url: "https://vaxx.link" + shl.id,
+        url: "https://api.vaxx.link/api/shl/" + shl.id,
         key: key,
         label: "International Patient Summary"
       };
       var shlink = "shlink:/" + base64url(JSON.stringify(payload));
-      var viewer = "https://tcpdev.org" + shlink;
+      var viewer = "https://viewer.tcpdev.org/shlink.html#" + shlink;
 
       var box = document.getElementById("share-link");
       box.hidden = false;
@@ -825,7 +828,6 @@
       await drawQr(viewer);
       status.textContent = "Scan this code, or copy the link.";
     }
-
 
     function drawQr(text) {
       var holder = document.getElementById("qr");
@@ -835,7 +837,7 @@
         text: text,
         width: 240,
         height: 240,
-        correctLevel: QRCode.CorrectLevel.M
+        correctLevel: QRCode.CorrectLevel.L
       });
     }
 
@@ -907,6 +909,16 @@
         || "Medication";
     }
 
+    function resultLine(resource) {
+      var name = codeText(resource.code) || "Result";
+      var quantity = resource.valueQuantity;
+      if (quantity && quantity.value != null) {
+        return name + ": " + quantity.value + (quantity.unit ? " " + quantity.unit : "");
+      }
+      if (resource.valueString) return name + ": " + resource.valueString;
+      return name;
+    }
+
     function formatName(patient) {
       var names = Array.isArray(patient.name) ? patient.name : [];
       var name = names.filter(function (item) { return item.use === "official"; })[0] || names[0];
@@ -917,7 +929,7 @@
     }
 
     function formatAge(birthDate) {
-      if (!birthDate) return "Not recorded";
+      if (!birthDate) return "age not recorded";
       var parts = birthDate.split("-");
       var year = Number(parts[0]);
       var month = Number(parts[1] || 1) - 1;
