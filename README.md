@@ -7,12 +7,21 @@ A patient-facing SMART on FHIR R4 web application hosted on GitHub Pages. Patien
 
 ## Launch Instructions (edit)
 
-| --- | --- |
-| `index.html` | App home and OAuth redirect target. Shows an International Patient Summary and can create a SMART Health Link. |
-| `launch.html` | Patient standalone launch. Calls `FHIR.oauth2.authorize()`. |
-| `health.html` | Static hosting smoke check. |
-| `.nojekyll` | Serves the files as-is on GitHub Pages. |
-| `README.md` | Publishing instructions and how to sign in. |
+| First URL to open | https://github.io |
+| Sandbox | SMART Health IT R4 sandbox (`launch.smarthealthit.org`). No launcher setup is needed: `launch.html` already contains the sandbox settings. |
+| Launch mode | Patient standalone launch (sandbox launch type `3`) |
+| Settings to enter | None. All configuration is public and already in `launch.html` (see Requirement 3). |
+
+Steps:
+
+1. Open the first URL above. The page shows "Starting patient sign-in…" and redirects to the sandbox.
+2. On **Patient Login**, choose any synthetic patient from the list and select **Login**. The sandbox accepts any password for its demo users.
+3. On **Authorize App Launch**, review the requested permissions (`patient/Patient.read`, `patient/Observation.read`, and the IPS read scopes) and select **Approve**.
+4. The browser returns to `index.html`. **Success:** the page titled **&lt;Patient Name&gt;'s Record** shows a **Patient Identity** card, a **Recent results** table, an **International Patient Summary** section, and **Sign out** at the top right.
+5. In **Recent results**, switch between **Metric** and **Imperial** at the top right of the card to verify that Height, Weight, HDL, and LDL convert cleanly alongside their reference ranges and dates.
+6. At the bottom of the record, select **Create health link** and scan the QR code with a phone (or copy the generated viewer link) to view the decrypted International Patient Summary.
+
+`health.html` confirms the site is being served. If sign-in shows an error, close the tab or select **Sign out** and start again from step 1.
 
 ---
 
