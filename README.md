@@ -5,7 +5,7 @@ A patient-facing SMART on FHIR R4 web application hosted on GitHub Pages. Patien
 - App: https://kristopher-wagner.github.io/Smart-App/
 - Repository: https://github.com/kristopher-wagner/Smart-App
 
-## Launch Instructions
+## Launch Instructions (edit)
 
 | --- | --- |
 | `index.html` | App home and OAuth redirect target. Shows an International Patient Summary and can create a SMART Health Link. |
@@ -31,11 +31,11 @@ A patient-facing SMART on FHIR R4 web application hosted on GitHub Pages. Patien
 
 ---
 
-### Requirement 2: FHIR Data Retrieval and Use
+### Requirement 2: FHIR Data Retrieval and Use (edit)
 
 ---
 
-### Requirement 3: SMART on FHIR Workflow and Settings
+### Requirement 3: SMART on FHIR Workflow and Settings (edit)
 | Component | Implementation Details |
 | :--- | :--- |
 | **Launch Type** | **Patient Standalone Launch.** The user opens `launch.html` directly in their browser rather than launching from inside an EHR frame. `launch.html` constructs a simulated R4 sandbox issuer URL (`launchOptions[0] = 3` for patient-standalone) and requests `launch/patient` so the sandbox prompts the user to select a patient context. |
@@ -53,7 +53,7 @@ A patient-facing SMART on FHIR R4 web application hosted on GitHub Pages. Patien
 * `formatName()` checks whether `patient.name` is a non-empty array, prefers `use === "official"` when available, and safely checks `name.text`, `Array.isArray(name.given)`, and `name.family` before falling back to `"Name not recorded"`.
 * If an individual vital or lab has no recorded `valueQuantity`, that specific row displays `"Not recorded"` and `"—"` for date/range rather than `NaN` or `undefined`. If a patient has zero matching observations across all queried codes, the banner `"The sandbox patient has no matching observations."` appears while keeping patient identity intact.
 * Empty clinical lists display `"None recorded"` (matching the IPS `emptyReason` `"No information available"`) rather than `"No known allergies"`.
-* **Data Limitations:** Reference ranges provided by the FHIR resource (`Observation.referenceRange`) are labeled `"Lab range"`. When the sandbox observation omits `referenceRange`, the app displays general adult screening targets labeled `"Adult reference"` (e.g., `18.5 – 24.9 kg/m²` for BMI, `< 120.0 / < 80.0 mmHg` for blood pressure, `≥ 40.0 mg/dL` for HDL, `< 100.0 mg/dL` for LDL), which do not account for individualized clinical targets, pregnancy, or pediatric standards.
+* **Limitations:** Reference ranges provided by the FHIR resource (`Observation.referenceRange`) are labeled `"Lab range"`. When the sandbox observation omits `referenceRange`, the app displays general adult screening targets labeled `"Adult reference"` (e.g., `18.5 – 24.9 kg/m²` for BMI, `< 120.0 / < 80.0 mmHg` for blood pressure, `≥ 40.0 mg/dL` for HDL, `< 100.0 mg/dL` for LDL), which do not account for individualized clinical targets, pregnancy, or pediatric standards.
 
 ---
 
@@ -67,7 +67,7 @@ A patient-facing SMART on FHIR R4 web application hosted on GitHub Pages. Patien
 
 ---
 
-### Requirement 6: "Kill the Clipboard" Feature
+### Requirement 6: "Kill the Clipboard" Feature (edit)
 * This is a patient-facing application that includes an **International Patient Summary (IPS)** and **SMART Health Link (SHL)** sharing workflow.
 * **What Information It Uses & Shares:** Packages the signed-in patient's demographics (`Patient`) and retrieved clinical resources (`Condition`, `AllergyIntolerance`, `MedicationRequest`, `Immunization`, and `Observation`) into a structured HL7 FHIR IPS Document `Bundle` (`LOINC 60591-5`).
 * **How It Works:**
