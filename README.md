@@ -5,7 +5,7 @@ A patient-facing SMART on FHIR R4 web application hosted on GitHub Pages. Patien
 - App: https://kristopher-wagner.github.io/Smart-App/
 - Repository: https://github.com/kristopher-wagner/Smart-App
 
-## Files
+## Launch Instructions
 
 | File | Purpose |
 | --- | --- |
@@ -15,11 +15,20 @@ A patient-facing SMART on FHIR R4 web application hosted on GitHub Pages. Patien
 | `.nojekyll` | Serves the files as-is on GitHub Pages. |
 | `README.md` | Publishing instructions and how to sign in. |
 
-## Publish and verify
+---
 
-1. Put these files, including `.nojekyll`, at the root of a GitHub project repository and push them to `main`.
-2. In **Settings → Pages → Build and deployment**, select **Deploy from a branch**, then **main** and **/(root)**. Save.
-3. After deployment, open `launch.html` and sign in as a patient. The app opens `index.html` and shows the summary sections. **Create health link** encrypts the summary, hosts it on the public [SHL demo API](https://api.vaxx.link), and shows a QR code you can scan right away.
+### Requirement 1: Working App and Clear Purpose
+
+* **Intended User:** Patients managing their own health records and sharing clinical summaries during clinic visits
+* **Problem Addressed:** Clinical data in EHR portals is often fragmented, locked behind raw medical codes, or displayed in unfamiliar units, forcing patients to repeatedly fill out paper intake forms ("clipboard fatigue") or transcribe lab values manually.
+* **What Users Can Do:**
+  * Sign in securely via SMART on FHIR standalone launch to view their identity and most recent test results.
+  * Switch seamlessly between **Metric** (`cm`, `kg`, `mmol/L`) and **Imperial** (`in`, `lb`, `mg/dL`) units.
+  * Compare results against FHIR-provided or standard adult reference ranges with text-and-icon status indicators.
+  * Generate an encrypted **SMART Health Link** and QR code to share an International Patient Summary without manual data entry.
+* **Changes From the Starter App:**
+  * Added targeted `Observation` retrieval for **Height** (`8302-2`), **Weight** (`29463-7` / `3141-9`), **BMI** (`39156-5`).
+  * Added reference ranges, BMI calculation, and Metric/Imperial unit conversion.
 
 | Page | Default GitHub Pages URL |
 | --- | --- |
