@@ -6,92 +6,213 @@
   <title>My summary | SMART Patient App</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; line-height: 1.45; padding: 0 1rem; }
-    section { margin-top: 1.5rem; }
-    h2 { font-size: 1.1rem; margin-bottom: 0.3rem; }
-    ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
-    button, textarea { font: inherit; }
-    textarea { width: 100%; min-height: 6rem; }
-    .error { color: #8a1f1f; }
-    .muted { color: #444; }
-    #qr { display: none; margin-top: 0.75rem; }
-  </style>
-  table { width: 100%; border-collapse: collapse; margin-top: 0.4rem; }
-th, td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid #e2e2e2; }
-th { font-size: 0.85rem; color: #555; text-transform: uppercase; letter-spacing: 0.03em; }
-.num { font-variant-numeric: tabular-nums; }
+ <style>
+  :root {
+    --bg: #f6f8fa;
+    --card: #ffffff;
+    --text: #1f2328;
+    --muted: #656d76;
+    --border: #d0d7de;
+    --accent: #0969da;
+    --danger-bg: #ffebe9;
+    --danger-text: #cf222e;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  main {
+    max-width: 760px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+  }
+
+  h1 { margin: 0; font-size: 1.6rem; }
+  h2 { margin: 0 0 0.75rem 0; font-size: 1.1rem; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+
+  .muted { color: var(--muted); font-size: 0.9rem; }
+  .error {
+    background: var(--danger-bg);
+    color: var(--danger-text);
+    border: 1px solid #ff818266;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .btn, a.btn {
+    display: inline-block;
+    padding: 0.45rem 0.9rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    text-decoration: none;
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .btn-primary, a.btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  select {
+    font: inherit;
+    font-size: 0.9rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--card);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.5rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.55rem 0.5rem;
+    border-bottom: 1px solid #eaeef2;
+  }
+  th {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  tr:last-child td { border-bottom: none; }
+  .num { font-variant-numeric: tabular-nums; font-weight: 500; }
+
+  ul.clean-list {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+  ul.clean-list li {
+    margin-bottom: 0.35rem;
+  }
+
+  .upload-box {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--border);
+  }
+</style>
 </head>
 <body>
-  <main>
+ <main>
+  <header>
     <h1>My summary</h1>
-      <p id="error" class="error" hidden></p>
-      <p id="loading" class="muted" hidden>Loading patient record…</p>
+    <a href="./" id="sign-out" class="btn" hidden>Sign out</a>
+  </header>
 
-    <section id="signed-out">
-      <p>Sign in as the patient. This app builds an International Patient Summary from your sandbox record, then a SMART Health Link you can scan.</p>
-      <ul>
-        <li><a href="./launch.html">Sign in</a></li>
-        <li><a href="./health.html">Health check</a></li>
-      </ul>
+  <p id="error" class="error" hidden></p>
+  <div id="loading" class="card muted" hidden>Loading patient record…</div>
+
+  <!-- Signed-out / Upload view -->
+  <section id="signed-out" class="card">
+    <p style="margin-top:0;">Sign in as the patient using the sandbox, or upload your own synthetic FHIR Bundle (<code>.json</code>).</p>
+    <div class="row" style="justify-content:flex-start;">
+      <a href="./launch.html" class="btn btn-primary">Sign in</a>
+      <a href="./health.html" class="btn">Health check</a>
+    </div>
+    <div class="upload-box">
+      <label for="upload-json" class="muted"><strong>Upload synthetic data:</strong> </label>
+      <input id="upload-json" type="file" accept=".json,application/json">
+    </div>
+  </section>
+
+  <!-- Main patient record view -->
+  <div id="record" hidden>
+    <section class="card" aria-labelledby="patient-heading">
+      <h2 id="patient-heading">Patient</h2>
+      <p id="patient" style="margin:0;"></p>
     </section>
 
-    <section id="record" hidden>
-      <h2>Patient</h2>
-      <p id="identity"></p>
-
-      <h2>Problems</h2>
-      <ul id="problems"></ul>
-      <h2>Allergies</h2>
-      <ul id="allergies"></ul>
-      <h2>Medications</h2>
-      <ul id="medications"></ul>
-      <h2>Immunizations</h2>
-      <ul id="immunizations"></ul>
-      <h2>Results</h2>
-      <ul id="results"></ul>
-
-      <section>
-        <h2>SMART Health Link</h2>
-        <p class="muted">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server so you can scan right away.</p>
-        <p><button id="share" type="button">Create health link</button></p>
-        <p id="share-status" class="muted"></p>
-        <textarea id="share-link" hidden readonly></textarea>
-        <p id="qr" aria-label="QR code for the SMART Health Link"></p>
-      </section>
-
-      <p><a href="./" id="sign-out">Sign out</a></p>
-    </section>
-
-    <section id="results-section" hidden aria-labelledby="results-heading">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-  <h2 style="margin:0;">Recent results</h2>
-  <label for="unit-toggle" class="muted" style="font-size:0.9rem;">
-    Units:
-    <select id="unit-toggle" style="font:inherit; padding:0.15rem 0.35rem;">
-      <option value="metric">Metric (kg, cm, °C)</option>
-      <option value="imperial">Imperial (lb, in, °F)</option>
-    </select>
-  </label>
-</div>
-      <h2 id="results-heading">Recent results</h2>
-      <p id="empty-state" class="muted" hidden>The sandbox patient has no matching observations.</p>
-      <table id="results-table">
-        <caption>Most recent matching results</caption>
+    <section id="results-section" class="card" hidden>
+      <div class="row">
+        <h2 style="margin:0;">Recent results</h2>
+        <label for="unit-toggle" class="muted">
+          Units:
+          <select id="unit-toggle">
+            <option value="metric">Metric (kg, cm, °C)</option>
+            <option value="imperial">Imperial (lb, in, °F)</option>
+          </select>
+        </label>
+      </div>
+      <table>
         <thead>
-          <tr><th scope="col">Result</th><th scope="col">Value</th><th scope="col">Date</th></tr>
+          <tr>
+            <th>Measurement</th>
+            <th>Value</th>
+            <th>Date</th>
+          </tr>
         </thead>
-        <tbody>
-          <tr><th scope="row">Height</th><td id="height-value">Not recorded</td><td id="height-date">Not recorded</td></tr>
-          <tr><th scope="row">Blood pressure</th><td id="blood-pressure-value">Not recorded</td><td id="blood-pressure-date">Not recorded</td></tr>
-          <tr><th scope="row">HDL</th><td id="hdl-value">Not recorded</td><td id="hdl-date">Not recorded</td></tr>
-          <tr><th scope="row">LDL</th><td id="ldl-value">Not recorded</td><td id="ldl-date">Not recorded</td></tr>
-        </tbody>
+        <tbody id="results-body"></tbody>
       </table>
     </section>
 
-    <p id="sign-out-row" hidden><a href="./" id="sign-out">Sign out</a></p>
-  </main>
+    <p id="empty-state" class="card muted" hidden>No recent vital signs or lab results found for this patient.</p>
+
+    <section class="card">
+      <h2>Problems</h2>
+      <ul id="problems" class="clean-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Allergies</h2>
+      <ul id="allergies" class="clean-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Medications</h2>
+      <ul id="medications" class="clean-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Immunizations</h2>
+      <ul id="immunizations" class="clean-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>All results</h2>
+      <ul id="results" class="clean-list"></ul>
+    </section>
+  </div>
+</main>
   <script>
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
