@@ -68,7 +68,6 @@ Steps:
 
 ### Requirement 4: Accurate and Understandable Information
 * Technical LOINC codes are mapped to clear labels (**Height**, **Weight**, **BMI**, **Blood pressure**, **HDL**, **LDL**). Numeric values and units are displayed together and rounded consistently to one decimal place, with a toggle between **Metric** and **Imperial** units.
-* `formatName()` checks whether `patient.name` is a non-empty array, prefers `use === "official"` when available, and safely checks `name.text`, `Array.isArray(name.given)`, and `name.family` before falling back to `"Name not recorded"`.
 * If an individual vital or lab has no recorded `valueQuantity`, that specific row displays `"Not recorded"` and `"—"` for date/range rather than `NaN` or `undefined`. If a patient has zero matching observations across all queried codes, the banner `"The sandbox patient has no matching observations."` appears while keeping patient identity intact.
 * Empty clinical lists display `"None recorded"` (matching the IPS `emptyReason` `"No information available"`) rather than `"No known allergies"`.
 * **Limitations:** Reference ranges provided by the FHIR resource (`Observation.referenceRange`) are labeled `"Lab range"`. When the sandbox observation omits `referenceRange`, the app displays general adult screening targets labeled `"Adult reference"` (e.g., `18.5 – 24.9 kg/m²` for BMI, `< 120.0 / < 80.0 mmHg` for blood pressure, `≥ 40.0 mg/dL` for HDL, `< 100.0 mg/dL` for LDL), which do not account for individualized clinical targets, pregnancy, or pediatric standards.
