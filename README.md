@@ -83,6 +83,20 @@ Steps:
 | **Starting Authorization (`FHIR.oauth2.authorize()`)** | Called in `launch.html` with `clientId`, `scope`, `redirectUri`, and `iss`. It generates a random `state` key and PKCE `code_verifier`/`code_challenge`, saves session state in `sessionStorage`, and redirects the browser to the sandbox's authorization endpoint. |
 | **Completing Authorization (`FHIR.oauth2.ready()`)** | Called on load in `index.html`. It validates the returning `state` parameter against `sessionStorage`, exchanges the one-time authorization `code` and `code_verifier` via `POST` to the token endpoint for an `access_token` and `patient` ID, and returns an authorized `Client` instance (`client.patient.read()`, `client.request()`). |
 
+
+Library: `fhirclient.js` 3.0.1, loaded from jsDelivr.
+
+| Component | In this app |
+| :--- | :--- |
+| Launch type | **Patient standalone launch**, started by the user opening `launch.html`. The sandbox launch type is `3` (patient standalone), encoded in the `launchOptions` list. The app requests `launch/patient`, so the sandbox prompts the user to select a patient context at sign-in. |
+| FHIR server base URL (`iss`) | `sandboxIss`, built as `https://launch.smarthealthit.org/v/r4/sim/{encoded launchOptions}/fhir`. `authorize()` reads `{iss}/.well-known/smart-configuration` to discover the authorization and token endpoints. |
+| Client ID | `my_web_app`: identifies the application to the authorization server. It is public, not a secret. The app is a public client with **no client secret**; PKCE (`S256`) protects the code exchange instead. An access token is different again: a temporary credential issued after sign-in. |
+| Scopes | `launch/patient` requests the patient context picker at login. `openid` and `fhirUser` return an ID token identifying the signed-in user. `patient/Patient.read`, `patient/Observation.read`, `patient/Condition.read`, `patient/AllergyIntolerance.read`, `patient/MedicationRequest.read`, and `patient/Immunization.read` allow reading those resources for the signed-in patient only. All are read-only. The server may grant fewer scopes than requested; failed section queries fall back cleanly without crashing the page. |
+| Redirect URI | `index.html`, resolved by the library to `https://github.io`. The authorization server sends the browser here with the authorization code; it must match the registered redirect so codes are only delivered to this app. |
+| Starting authorization | `launch.html` calls `FHIR.oauth2.authorize({ clientId, scope, redirectUri, iss })`. The library performs discovery, creates the PKCE `code_verifier`, `code_challenge`, and `state` value, saves them in `sessionStorage`, and redirects the browser to the authorization endpoint. |
+| Completing authorization | `index.html` calls `FHIR.oauth2.ready()`. It checks `state`, sends the authorization code and `code_verifier` to the token endpoint, receives the access token and `patient` ID, and returns a `client`. Every `client.request()` then sends `Authorization: Bearer {access token}` to the FHIR server. |
+
+Flow: `launch.html` → patient login and scope approval → redirect to `index.html?code=…&state=…` → code exchanged for an access token and patient context → FHIR requests with the token. See the diagram below.
 ---
 
 ### Requirement 4: Accurate and Understandable Information
