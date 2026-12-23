@@ -47,12 +47,7 @@ Steps:
   * `Patient` (`client.patient.read()`): Retrieves `name`, `gender`, and `birthDate` for the authorized patient ID.
   * `Observation` (`Observation?patient=<id>&code=...&_count=50`): Queries specific LOINC codes for Height (`8302-2`), Weight (`29463-7`, `3141-9`), BMI (`39156-5`), Blood Pressure (`85354-9`, `8480-6`, `8462-4`), HDL (`2085-9`), and LDL (`13457-7`, `18262-6`).
   * `Condition`, `AllergyIntolerance`, `MedicationRequest`, and `Immunization` (`<ResourceType>?patient=<id>&_count=20`): Populates the International Patient Summary sections.
-* **How Code Requests and Processes Data:**
-  * All queries use `client.patient.id` obtained dynamically from the OAuth token response—no patient ID is hardcoded.
-  * `fetchObservations()` filters out any resource with `status === "entered-in-error"`, groups results by LOINC code in `pickLatestObservation()`, and sorts descending by `effectiveDateTime` (falling back to `issued`) so only the most recent measurement is shown.
-  * `extractBloodPressure()` reads systolic (`8480-6`) and diastolic (`8462-4`) values from `Observation.component` inside panel `85354-9`, falling back to standalone observations if needed.
-  * `resolveBmiObservation()` uses a recorded `39156-5` observation if present, or calculates BMI (`kg / m²`) in memory from the latest height and weight without creating or modifying server resources.
-* **Resource Relationships:** Every clinical resource (`Observation`, `Condition`, `AllergyIntolerance`, `MedicationRequest`, `Immunization`) links back to the central `Patient` resource via `subject` / `patient` reference (`Patient/<id>`). When generating a SMART Health Link, `ipsBundle()` packages the `Patient` and all retrieved clinical resources into a FHIR `Bundle` (`type: "document"`) anchored by a `Composition` resource (`LOINC 60591-5`).
+* Every clinical resource (`Observation`, `Condition`, `AllergyIntolerance`, `MedicationRequest`, `Immunization`) links back to the central `Patient` resource via `subject` / `patient` reference (`Patient/<id>`). When generating a SMART Health Link, `ipsBundle()` packages the `Patient` and all retrieved clinical resources into a FHIR `Bundle` (`type: "document"`) anchored by a `Composition` resource (`LOINC 60591-5`).
 
 
 
