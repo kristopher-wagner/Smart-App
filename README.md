@@ -29,7 +29,7 @@ Steps:
 ### Requirement 1: Working App and Clear Purpose
 
 * **Intended User:** Patients managing their own health records and sharing clinical summaries during clinic visits
-* **Problem Addressed:** Clinical data in EHR portals is often fragmented, locked behind raw medical codes, or displayed in unfamiliar units, forcing patients to repeatedly fill out paper intake forms ("clipboard fatigue") or transcribe lab values manually.
+* **Problem Addressed:** Clinical data in EHR portals is often fragmented, locked behind raw medical codes, or displayed in unfamiliar units, forcing patients to repeatedly fill out paper intake forms ("clipboard fatigue").
 * **What Users Can Do:**
   * Sign in securely via SMART on FHIR standalone launch to view their information and most recent test results.
   * Switch seamlessly between **Metric** (`cm`, `kg`, `mmol/L`) and **Imperial** (`in`, `lb`, `mg/dL`) units.
