@@ -85,15 +85,15 @@ Steps:
 
 ---
 
-### Requirement 6: "Kill the Clipboard" Feature (edit)
+### Requirement 6: "Kill the Clipboard" Feature
 * This is a patient-facing application that includes an **International Patient Summary (IPS)** and **SMART Health Link (SHL)** sharing workflow.
-* **What Information It Uses & Shares:** Packages the signed-in patient's demographics (`Patient`) and retrieved clinical resources (`Condition`, `AllergyIntolerance`, `MedicationRequest`, `Immunization`, and `Observation`) into a structured HL7 FHIR IPS Document `Bundle` (`LOINC 60591-5`).
+* **What Information It Uses & Shares:** Combines the signed-in patient's demographics (`Patient`) and retrieved clinical resources (`Condition`, `AllergyIntolerance`, `MedicationRequest`, `Immunization`, and `Observation`) into a structured HL7 FHIR IPS Document `Bundle` (`LOINC 60591-5`).
 * **How It Works:**
   1. When the patient clicks **Create health link**, `createHealthLink()` generates a cryptographically random 256-bit symmetric key (`crypto.getRandomValues(new Uint8Array(32))`) in the browser.
   2. Using the `jose` WebCrypto library, it encrypts the JSON IPS bundle as a compact JWE (`alg: "dir"`, `enc: "A256GCM"`, `cty: "application/fhir+json"`).
   3. It uploads the encrypted ciphertext to the public SHL demo host (`https://vaxx.link`) and constructs a `shlink:/` payload containing the manifest URL and decryption key inside the URL fragment (`#`), ensuring the decryption key is never sent in HTTP server requests.
   4. It renders a **QR Code** (Error Correction Level M) and a copyable URL pointing to the SHL viewer (`https://tcpdev.org...`).
-* **How It Reduces Manual Entry:** Instead of filling out paper clipboard forms at a new clinic or pharmacy, the patient lets the provider scan the QR code (or opens the link) to view a structured, machine-readable summary of their conditions, allergies, medications, immunizations, and recent vitals.
+* **How It Reduces Manual Entry:** Instead of filling out paper clipboard forms at a new clinic or pharmacy, the patient lets the provider scan the QR code (or opens the link) to view a structured summary of their conditions, allergies, medications, immunizations, and recent test results.
 * **What Works vs. Planned Improvements:**
   * **Currently Working:** Client-side AES-256-GCM encryption, encrypted file upload to the SHL demo server, QR code generation, and viewing the decrypted IPS bundle in `viewer.tcpdev.org`.
-  * **Planned Improvements:** Adding optional patient-configured **passcode protection (`P` flag)** and **expiration timestamps (`exp`)** before generating the link, plus resolving external `Medication` references so medication names always appear in the exported IPS bundle.
+  * **Planned Improvements:** Adding optional patient-configured **passcode protection (`P` flag)** and **expiration timestamps (`exp`)** before generating the link.
