@@ -95,4 +95,4 @@ Steps:
 * **How It Reduces Manual Entry:** Instead of filling out paper clipboard forms at a new clinic or pharmacy, the patient lets the provider scan the QR code (or opens the link) to view a structured summary of their conditions, allergies, medications, immunizations, and recent test results.
 * **What Works vs. Planned Improvements:**
   * **Currently Working:** Client-side AES-256-GCM encryption, encrypted file upload to the SHL demo server, QR code generation, and viewing the decrypted IPS bundle in `viewer.tcpdev.org`.
-  * **Planned Improvements:** Adding optional patient-configured **passcode protection (`P` flag)** and **expiration timestamps (`exp`)** before generating the link.
+  * **Planned Improvements:** Adding optional patient-configured **passcode protection** and **expiration timestamps** before generating the link.
