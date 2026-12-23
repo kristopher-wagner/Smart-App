@@ -52,31 +52,18 @@ Steps:
 
 ---
 
-### Requirement 3: SMART on FHIR Workflow and Settings (edit)
-| Component | Implementation Details |
-| :--- | :--- |
-| **Launch Type** | **Patient Standalone Launch.** The user opens `launch.html` directly in their browser rather than launching from inside an EHR frame. `launch.html` constructs a simulated R4 sandbox issuer URL (`launchOptions[0] = 3` for patient-standalone) and requests `launch/patient` so the sandbox prompts the user to select a patient context. |
-| **FHIR Server Base URL (`iss`)** | Uses `https://smarthealthit.org` (or any `iss` query parameter passed to `launch.html`). `fhirclient` automatically queries `<iss>/.well-known/smart-configuration` (with fallback to `<iss>/metadata`) to discover the server's `authorization_endpoint`, `token_endpoint`, and PKCE (`S256`) capabilities. |
-| **Client ID** | `my_web_app`. This public identifier tells the authorization server which application is requesting access. Unlike a **client secret** (which must remain confidential on a backend server and is never used in static browser apps) or an **access token** (a short-lived credential issued after user login to authorize FHIR API calls), a public `clientId` is safe to include in client-side code. |
-| **Scopes** | `launch/patient` (requests patient context picker), `openid` & `fhirUser` (identifies the signed-in user), `patient/Patient.read` (reads patient demographics), `patient/Observation.read` (reads vital signs and lab results), and `patient/AllergyIntolerance.read`, `patient/Condition.read`, `patient/MedicationRequest.read`, `patient/Immunization.read` (reads IPS summary sections). During authorization, a user or server may grant a subset of requested scopes; the app handles missing resource access gracefully without crashing. |
-| **Redirect URI** | index.html, resolved by the library to https://kristopher-wagner.github.io/Smart-App/index.html. |
-| **Starting Authorization (`FHIR.oauth2.authorize()`)** | Called in `launch.html` with `clientId`, `scope`, `redirectUri`, and `iss`. It generates a random `state` key and PKCE `code_verifier`/`code_challenge`, saves session state in `sessionStorage`, and redirects the browser to the sandbox's authorization endpoint. |
-| **Completing Authorization (`FHIR.oauth2.ready()`)** | Called on load in `index.html`. It validates the returning `state` parameter against `sessionStorage`, exchanges the one-time authorization `code` and `code_verifier` via `POST` to the token endpoint for an `access_token` and `patient` ID, and returns an authorized `Client` instance (`client.patient.read()`, `client.request()`). |
-
-
-Library: `fhirclient.js` 3.0.1, loaded from jsDelivr.
-
+### Requirement 3: SMART on FHIR Workflow and Settings
+**Library / SDK:** `fhirclient.js` (version 3.0.1), loaded from jsDelivr (`https://jsdelivr.net`).
 | Component | In this app |
 | :--- | :--- |
-| Launch type | **Patient standalone launch**, started by the user opening `launch.html`. The sandbox launch type is `3` (patient standalone), encoded in the `launchOptions` list. The app requests `launch/patient`, so the sandbox prompts the user to select a patient context at sign-in. |
-| FHIR server base URL (`iss`) | `sandboxIss`, built as `https://launch.smarthealthit.org/v/r4/sim/{encoded launchOptions}/fhir`. `authorize()` reads `{iss}/.well-known/smart-configuration` to discover the authorization and token endpoints. |
-| Client ID | `my_web_app`: identifies the application to the authorization server. It is public, not a secret. The app is a public client with **no client secret**; PKCE (`S256`) protects the code exchange instead. An access token is different again: a temporary credential issued after sign-in. |
-| Scopes | `launch/patient` requests the patient context picker at login. `openid` and `fhirUser` return an ID token identifying the signed-in user. `patient/Patient.read`, `patient/Observation.read`, `patient/Condition.read`, `patient/AllergyIntolerance.read`, `patient/MedicationRequest.read`, and `patient/Immunization.read` allow reading those resources for the signed-in patient only. All are read-only. The server may grant fewer scopes than requested; failed section queries fall back cleanly without crashing the page. |
-| Redirect URI | `index.html`, resolved by the library to `https://github.io`. The authorization server sends the browser here with the authorization code; it must match the registered redirect so codes are only delivered to this app. |
-| Starting authorization | `launch.html` calls `FHIR.oauth2.authorize({ clientId, scope, redirectUri, iss })`. The library performs discovery, creates the PKCE `code_verifier`, `code_challenge`, and `state` value, saves them in `sessionStorage`, and redirects the browser to the authorization endpoint. |
-| Completing authorization | `index.html` calls `FHIR.oauth2.ready()`. It checks `state`, sends the authorization code and `code_verifier` to the token endpoint, receives the access token and `patient` ID, and returns a `client`. Every `client.request()` then sends `Authorization: Bearer {access token}` to the FHIR server. |
+| **Launch Type** | **Patient Standalone Launch.** The user opens `launch.html` directly in their browser.`launch.html` constructs a simulated R4 sandbox issuer URL (`launchOptions[0] = 3` for patient-standalone) and requests `launch/patient` so the sandbox prompts the user to select a patient context. |
+| **FHIR server base URL** (`iss`) | `sandboxIss`, constructed as `https://launch.smarthealthit.org/v/r4/sim/{encoded launchOptions}/fhir`. During launch, `authorize()` queries `{iss}/.well-known/smart-configuration` to locate the sandbox's authorization and token endpoints. |
+| **Client ID** | `my_web_app` — a public label that tells the authorization server which app is requesting access. Because this is a browser-only public client, it uses PKCE (`S256`) rather than a confidential **client secret**, and differs from an **access token**, which is a short-lived credential granted after login to authorize FHIR API calls. |
+| **Scopes** | `launch/patient` prompts the sandbox to select a patient at login, while `openid` and `fhirUser` return an ID token identifying the signed-in user. The read-only resource scopes (`patient/Patient.read`, `patient/Observation.read`, `patient/Condition.read`, `patient/AllergyIntolerance.read`, `patient/MedicationRequest.read`, and `patient/Immunization.read`) restrict data access strictly to the authorized patient's demographics, vitals/labs, and IPS sections. If the server or user grants only a subset of scopes, blocked queries fall back cleanly without crashing the app. |
+| **Redirect URI** | `index.html`, resolved by the library to https://kristopher-wagner.github.io/Smart-App/index.html. The authorization server sends the browser here with the authorization code; it must match the registered redirect so codes are only delivered to this app. |
+| **Starting Authorization (`FHIR.oauth2.authorize()`)** | `launch.html` calls `FHIR.oauth2.authorize({ clientId, scope, redirectUri, iss })`. It generates a random `state` key and PKCE `code_verifier`/`code_challenge`, saves session state in `sessionStorage`, and redirects the browser to the sandbox's authorization endpoint. |
+| **Completing Authorization (`FHIR.oauth2.ready()`)** | `index.html` calls `FHIR.oauth2.ready()`. It validates the returning `state` parameter against `sessionStorage`, exchanges the one-time authorization `code` and `code_verifier` via `POST` to the token endpoint for an `access_token` and `patient` ID, and returns an authorized `Client` instance (`client.patient.read()`, `client.request()`). |
 
-Flow: `launch.html` → patient login and scope approval → redirect to `index.html?code=…&state=…` → code exchanged for an access token and patient context → FHIR requests with the token. See the diagram below.
 ---
 
 ### Requirement 4: Accurate and Understandable Information
