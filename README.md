@@ -47,22 +47,8 @@ Steps:
   * `Patient` (`client.patient.read()`): Retrieves `name`, `gender`, and `birthDate` for the authorized patient ID.
   * `Observation` (`Observation?patient=<id>&code=...&_count=50`): Queries specific LOINC codes for Height (`8302-2`), Weight (`29463-7`, `3141-9`), BMI (`39156-5`), Blood Pressure (`85354-9`, `8480-6`, `8462-4`), HDL (`2085-9`), and LDL (`13457-7`, `18262-6`).
   * `Condition`, `AllergyIntolerance`, `MedicationRequest`, and `Immunization` (`<ResourceType>?patient=<id>&_count=20`): Populates the International Patient Summary sections.
-* Every clinical resource (`Observation`, `Condition`, `AllergyIntolerance`, `MedicationRequest`, `Immunization`) links back to the central `Patient` resource via `subject` / `patient` reference (`Patient/<id>`). When generating a SMART Health Link, `ipsBundle()` packages the `Patient` and all retrieved clinical resources into a FHIR `Bundle` (`type: "document"`) anchored by a `Composition` resource (`LOINC 60591-5`).
-
-
-
-| Resource | Requests (all GET) | Used for |
-| :--- | :--- | :--- |
-| `Patient` | `Patient/{id}` (`client.patient.read()`) | Page title and **Patient Identity** card (name, gender, birth date, calculated age) |
-| `Observation` | `Observation?patient={id}&code=8302-2,29463-7,3141-9,39156-5,85354-9,8480-6,8462-4,2085-9,13457-7,18262-6&_count=50` | **Recent results** table (Height, Weight, BMI, Blood pressure, HDL, LDL) and IPS Results section |
-| `Condition` | `Condition?patient={id}&_count=20` | IPS **Problems** list and exported IPS Bundle |
-| `AllergyIntolerance` | `AllergyIntolerance?patient={id}&_count=20` | IPS **Allergies** list and exported IPS Bundle |
-| `MedicationRequest` | `MedicationRequest?patient={id}&_count=20` | IPS **Medications** list and exported IPS Bundle |
-| `Immunization` | `Immunization?patient={id}&_count=20` | IPS **Immunizations** list and exported IPS Bundle |
-
-**How the resources relate:** every clinical resource points back to the signed-in `Patient` resource through a reference (`subject` or `patient`, e.g. `"Patient/2a89…"`). The app reads `client.patient.id` from the authorized SMART client so every search is scoped strictly to that patient. When generating a SMART Health Link, `ipsBundle()` packages the `Patient` and all retrieved clinical resources into a FHIR `Bundle` (`type: "document"`) anchored by a `Composition` resource (`LOINC 60591-5`).
-
-**Code:** all requests are in `index.html`: `loadSummary()` coordinates the parallel reads; `fetchObservations()` retrieves the targeted LOINC codes and filters out `entered-in-error` statuses; `pickLatestObservation()`, `extractBloodPressure()`, and `resolveBmiObservation()` select the newest readings and compute fallback BMI; `search()` loads each IPS list; and `showSummary()` renders the page.
+* **How the resources relate:** Every clinical resource (`Observation`, `Condition`, `AllergyIntolerance`, `MedicationRequest`, `Immunization`) links back to the central `Patient` resource via `subject` / `patient` reference (`Patient/<id>`). When generating a SMART Health Link, `ipsBundle()` packages the `Patient` and all retrieved clinical resources into a FHIR `Bundle` (`type: "document"`) anchored by a `Composition` resource (`LOINC 60591-5`).
+* **Code:** all requests are in `index.html`: `loadSummary()` coordinates the parallel reads; `fetchObservations()` retrieves the targeted LOINC codes and filters out `entered-in-error` statuses; `pickLatestObservation()`, `extractBloodPressure()`, and `resolveBmiObservation()` select the newest readings and compute fallback BMI; `search()` loads each IPS list; and `showSummary()` renders the page.
 
 ---
 
