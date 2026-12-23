@@ -36,7 +36,7 @@ Steps:
   * Compare results against FHIR-provided or standard adult reference ranges with text-and-icon status indicators.
   * Generate an encrypted **SMART Health Link** and QR code to share an International Patient Summary without manual data entry.
 * **Changes From the Starter App:**
-  * Added targeted `Observation` retrieval for **Height** (`8302-2`), **Weight** (`29463-7` / `3141-9`), **BMI** (`39156-5`).
+  * Redesigned the user interface for patients.
   * Added reference ranges, BMI calculation, and Metric/Imperial unit conversion.
 
 ---
