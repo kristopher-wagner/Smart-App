@@ -41,8 +41,8 @@ Steps:
 
 ---
 
-### Requirement 2: FHIR Data Retrieval and Use (edit)
-* **Sandbox Connected:** SMART Health IT R4 Sandbox (`https://smarthealthit.org`).
+### Requirement 2: FHIR Data Retrieval and Use
+* **Sandbox Connected:** SMART Health IT R4 Sandbox (`https://launch.smarthealthit.org/v/r4/sim/…/fhir`).
 * **FHIR Resources Requested (Read-Only):**
   * `Patient` (`client.patient.read()`): Retrieves `name`, `gender`, and `birthDate` for the authorized patient ID.
   * `Observation` (`Observation?patient=<id>&code=...&_count=50`): Queries specific LOINC codes for Height (`8302-2`), Weight (`29463-7`, `3141-9`), BMI (`39156-5`), Blood Pressure (`85354-9`, `8480-6`, `8462-4`), HDL (`2085-9`), and LDL (`13457-7`, `18262-6`).
@@ -55,7 +55,6 @@ Steps:
 * **Resource Relationships:** Every clinical resource (`Observation`, `Condition`, `AllergyIntolerance`, `MedicationRequest`, `Immunization`) links back to the central `Patient` resource via `subject` / `patient` reference (`Patient/<id>`). When generating a SMART Health Link, `ipsBundle()` packages the `Patient` and all retrieved clinical resources into a FHIR `Bundle` (`type: "document"`) anchored by a `Composition` resource (`LOINC 60591-5`).
 
 
-**Sandbox:** `https://launch.smarthealthit.org/v/r4/sim/…/fhir` (FHIR R4, synthetic data).
 
 | Resource | Requests (all GET) | Used for |
 | :--- | :--- | :--- |
