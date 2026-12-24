@@ -37,7 +37,7 @@ Steps:
   * Generate an encrypted **SMART Health Link** and QR code to share an International Patient Summary without manual data entry.
 * **Changes From the Starter App:**
   * Redesigned the user interface for patients.
-  * Added reference ranges, and Metric/Imperial unit conversion.
+  * Added reference ranges and Metric/Imperial unit conversion.
 
 ---
 
